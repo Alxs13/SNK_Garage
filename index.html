@@ -7,8 +7,8 @@
   <meta name="description" content="SNK Garage: ficha vehicular, documentos con OCR, cargas de combustible y gastos en pesos chilenos.">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="icon.svg">
-  <link rel="stylesheet" href="styles.css?v=5.0.0">
-  <link rel="stylesheet" href="ui.css?v=5.0.0">
+  <link rel="stylesheet" href="styles.css?v=5.1.0">
+  <link rel="stylesheet" href="ui.css?v=5.1.0">
   <title>SNK Garage | Gestión vehicular</title>
 </head>
 <body>
@@ -20,8 +20,8 @@
     </a>
     <div class="side-caption">MI GARAJE</div>
     <nav class="side-nav" aria-label="Navegación">
-      <button class="nav-item active" type="button" data-nav="inicio"><span data-icon="grid"></span><span>Resumen</span></button>
-      <button class="nav-item" type="button" data-nav="vehiculos"><span data-icon="car"></span><span>Vehículos</span><span id="navVehicleCount" class="nav-count">0</span></button>
+      <button class="nav-item active" type="button" data-nav="inicio"><span data-icon="car"></span><span>Mi garaje</span></button>
+      <button class="nav-item" type="button" data-nav="vehiculos"><span data-icon="grid"></span><span>Ficha del auto</span><span id="navVehicleCount" class="nav-count">0</span></button>
       <button class="nav-item" type="button" data-nav="documentos"><span data-icon="file"></span><span>Documentos</span></button>
       <button class="nav-item" type="button" data-nav="combustible"><span data-icon="fuel"></span><span>Combustible</span></button>
       <button class="nav-item" type="button" data-nav="gastos"><span data-icon="wallet"></span><span>Finanzas</span></button>
@@ -37,7 +37,7 @@
     <header class="topbar">
       <div class="topbar-leading">
         <div class="top-brand-mobile"><span class="monogram">SNK</span><strong>SNK <span>GARAGE</span></strong></div>
-        <div class="breadcrumb"><span class="breadcrumb-prefix">GARAJE</span><span class="breadcrumb-sep">/</span><strong id="pageCrumb">Resumen</strong></div>
+        <div class="breadcrumb"><span class="breadcrumb-prefix">GARAJE</span><span class="breadcrumb-sep">/</span><strong id="pageCrumb">Mi garaje</strong></div>
         <span class="top-subtitle" id="topDate"></span>
       </div>
       <div class="topbar-actions">
@@ -47,12 +47,12 @@
       </div>
     </header>
     <main id="mainContent" class="content" tabindex="-1"><div class="loading-state">Cargando tu garaje…</div></main>
-    <footer class="footer">SNK GARAGE · Datos almacenados en este navegador · v5.0</footer>
+    <footer class="footer">SNK GARAGE · Datos almacenados en este navegador · v5.1</footer>
   </div>
 </div>
 <nav class="mobile-nav" aria-label="Navegación móvil">
-  <button type="button" class="active" data-nav="inicio"><span data-icon="grid"></span><small>Inicio</small></button>
-  <button type="button" data-nav="vehiculos"><span data-icon="car"></span><small>Autos</small></button>
+  <button type="button" class="active" data-nav="inicio"><span data-icon="car"></span><small>Garaje</small></button>
+  <button type="button" data-nav="vehiculos"><span data-icon="grid"></span><small>Ficha</small></button>
   <button type="button" data-nav="combustible"><span data-icon="fuel"></span><small>Cargas</small></button>
   <button type="button" data-nav="documentos"><span data-icon="file"></span><small>Docs</small></button>
   <button type="button" id="moreButton" data-action="toggle-more" aria-expanded="false" aria-controls="mobileMoreMenu"><span data-icon="grid"></span><small>Más</small></button>
@@ -70,6 +70,6 @@
 <div id="modalRoot"></div>
 <div id="previewRoot"></div>
 <div id="toastArea" class="toast-area" role="status" aria-live="polite"></div>
-<script type="module" src="app.js?v=5.0.0"></script>
+<script type="module" src="app.js?v=5.1.0"></script>
 </body>
 </html>
