@@ -103,3 +103,12 @@ html[data-theme="light"]{--snk-grid:rgba(60,70,85,.08);--snk-glow:rgba(162,59,11
 
 /* 5.4 | Scanner review */
 .snk-scan-banner{display:grid;gap:5px;padding:16px;background:var(--soft-accent);border:1px solid var(--stroke);border-radius:12px;margin:14px 0}.snk-scan-banner strong{font-size:19px;color:var(--accent)}.snk-scan-banner small{font-size:12px;color:var(--muted)}.snk-scan-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:9px;margin:14px 0}.snk-scan-field{padding:11px;border:1px solid var(--stroke);border-radius:10px;background:var(--input);min-width:0}.snk-scan-field span,.snk-scan-field strong{display:block;overflow-wrap:anywhere}.snk-scan-field span{font-size:11px;color:var(--muted);margin-bottom:5px}.snk-scan-field strong{font-size:13px}.backup-panel>button+button{margin-top:8px}.backup-panel>button{max-width:100%;white-space:normal}.snk-scan-fields+.form-grid small{display:block;color:var(--muted);font-size:11px;margin-top:5px}#rescanProgress,#backupProgress{font-size:13px;color:var(--muted);overflow-wrap:anywhere}#rescanResults .tip p{margin:4px 0}
+
+
+/* SNK Garage 5.5 — Driver */
+.snk-driver-hero{padding:24px;margin:14px 0;background:linear-gradient(115deg,var(--soft-accent),var(--surface) 78%);border:1px solid var(--stroke);border-radius:20px;display:grid;gap:9px;position:relative;overflow:hidden}
+.snk-driver-hero>span{font-size:12px;font-weight:650;color:var(--muted);letter-spacing:.025em}
+.snk-driver-hero>strong{font-size:clamp(32px,5vw,54px);letter-spacing:-.055em;line-height:1.1;color:var(--accent);font-variant-numeric:tabular-nums}
+.snk-driver-hero>strong.negative{color:#e88b84}.snk-driver-hero>small{font-size:12px;color:var(--muted);max-width:580px}
+.snk-driver-hero:after{content:"";position:absolute;right:-65px;top:-115px;width:260px;height:260px;border:1px solid var(--stroke);border-radius:50%;box-shadow:0 0 0 24px var(--soft-accent),0 0 0 48px var(--soft-accent);pointer-events:none}
+@media(max-width:800px){.snk-driver-hero{padding:19px}.snk-driver-hero>strong{font-size:38px}.snk-detail-nav{scrollbar-width:thin}.snk-maint-section .snk-maint-row>.status{margin:0}}
