@@ -11,30 +11,33 @@ function script(src){if(loaded.has(src))return loaded.get(src);const p=new Promi
   el.onload=resolve;el.onerror=()=>{el.remove();reject(new Error('No se pudo descargar '+src));};document.head.append(el);
 });loaded.set(src,p);p.catch(()=>loaded.delete(src));return p;}
 async function library(which,check){if(check())return;let err;for(const src of urls[which])try{await script(src);if(check())return;}catch(e){err=e;}throw new Error('No se pudo cargar el lector '+(which==='pdf'?'PDF':'OCR')+'. Comprueba Internet, bloqueadores o modo ahorro de datos. '+(err?.message||''));}
-let workerPromise;
+let workerPromise,activeProgress,ocrQueue=Promise.resolve();
 async function worker(onProgress){
  await library('tesseract',()=>!!window.Tesseract?.createWorker);
  if(!workerPromise)workerPromise=window.Tesseract.createWorker('spa',1,{
-   logger:evt=>{if(evt.status==='recognizing text')onProgress?.('Reconociendo letras',Math.round((evt.progress||0)*100));}
+   logger:evt=>{if(evt.status==='recognizing text')activeProgress?.('Reconociendo letras',Math.round((evt.progress||0)*100));}
  }).catch(err=>{workerPromise=null;throw err;});
  return workerPromise;
 }
 async function pdfLib(){await library('pdf',()=>!!window.pdfjsLib?.getDocument);window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';return window.pdfjsLib;}
 const notify=(fn,msg,pct)=>fn?.(msg,pct);
 async function imageCanvas(blob){
- const img=await createImageBitmap(blob);
+ let img;try{img=await createImageBitmap(blob,{imageOrientation:'from-image'});}catch{const url=URL.createObjectURL(blob);try{img=await new Promise((resolve,reject)=>{const el=new Image();el.onload=()=>resolve(el);el.onerror=()=>reject(new Error('No se pudo abrir la fotografía'));el.src=url;});}finally{URL.revokeObjectURL(url);}}
  const long=Math.max(img.width,img.height);
- const scale=Math.min(2.4,Math.max(.3,2100/Math.max(1,long)));
+ const scale=Math.min(2.4,Math.max(.3,2400/Math.max(1,long)));
  const w=Math.max(1,Math.round(img.width*scale)),h=Math.max(1,Math.round(img.height*scale));
  const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
- const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0,w,h);img.close?.();
+ const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);ctx.drawImage(img,0,0,w,h);img.close?.();
  // Grises y contraste suave: OCR más estable en fotos de documentos.
  const pixels=ctx.getImageData(0,0,w,h),a=pixels.data;
- for(let i=0;i<a.length;i+=4){const gray=.299*a[i]+.587*a[i+1]+.114*a[i+2];const value=Math.max(0,Math.min(255,(gray-128)*1.32+136));a[i]=a[i+1]=a[i+2]=value;}
+ const hist=new Uint32Array(256);for(let i=0;i<a.length;i+=4){const gray=Math.round(.299*a[i]+.587*a[i+1]+.114*a[i+2]);hist[gray]++;a[i]=a[i+1]=a[i+2]=gray;}let lo=0,hi=255,acc=0;const n=w*h;while(lo<255&&(acc+=hist[lo])<n*.02)lo++;acc=0;while(hi>0&&(acc+=hist[hi])<n*.02)hi--;const span=Math.max(70,hi-lo);for(let i=0;i<a.length;i+=4){const value=Math.max(0,Math.min(255,Math.round((a[i]-lo)*255/span)));a[i]=a[i+1]=a[i+2]=value;}
  ctx.putImageData(pixels,0,0);return canvas;
 }
 async function convert(canvas){return await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('No se pudo preparar la imagen')),'image/png'));}
-async function scanPicture(blob,progress){notify(progress,'Preparando imagen…',5);const canvas=await imageCanvas(blob);try{const prepared=await convert(canvas);const w=await worker(progress);notify(progress,'Leyendo fotografía…',20);const result=await w.recognize(prepared);notify(progress,'Imagen procesada',100);return String(result.data?.text||'');}finally{canvas.width=0;canvas.height=0;}}
+function scoreOCR(r){const t=String(r?.data?.text||'');const hints=(t.match(/\b(?:MARCA|MODELO|PATENTE|CHASIS|MOTOR|VIN|COLOR|VENCIMIENTO|SOAP|INSCRIPCI[OÓ]N|VEH[IÍ]CULO)\b/gi)||[]).length;return (Number(r?.data?.confidence)||0)+Math.min(24,hints*4)+Math.min(10,t.trim().length/80);}
+async function picturePass(blob,progress){notify(progress,'Preparando imagen…',5);const canvas=await imageCanvas(blob);try{const prepared=await convert(canvas);activeProgress=progress;const w=await worker(progress);notify(progress,'Leyendo fotografía…',20);await w.setParameters({tessedit_pageseg_mode:'3',preserve_interword_spaces:'1',user_defined_dpi:'300'});let best=await w.recognize(prepared);if((best.data?.confidence||0)<78||needsVisual(String(best.data?.text||''))){notify(progress,'Segunda lectura de campos dispersos…',25);await w.setParameters({tessedit_pageseg_mode:'11'});const retry=await w.recognize(prepared);if(scoreOCR(retry)>scoreOCR(best))best=retry;}notify(progress,'Imagen procesada',100);return String(best.data?.text||'');}finally{activeProgress=null;canvas.width=0;canvas.height=0;}}
+function scanPicture(blob,progress){const task=ocrQueue.then(()=>picturePass(blob,progress));ocrQueue=task.catch(()=>{});return task;}
+
 function joinedText(content){
  // Respeta saltos y posición de líneas (sin esto las etiquetas se mezclan con valores).
  let lastY=null,line='',out=[];
