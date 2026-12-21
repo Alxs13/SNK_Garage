@@ -22,6 +22,7 @@ const unaccent = (s) => String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/
 const norm = (s) => unaccent(s).toUpperCase().replace(/\s+/g,' ').trim();
 export const cleanPlate = (s) => String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 export const validPlate = (s) => /^([A-Z]{4}\d{2}|[A-Z]{2}\d{4})$/.test(cleanPlate(s));
+const labelOnly=/^(?:MARCA|MODELO|COLOR|ANO|TIPO(?: DE VEHICULO)?|VIN|CHASIS|MOTOR|COMBUSTIBLE|PATENTE|PPU|VERSION|PROPIETARIO|RUT|RUN|CILINDRADA|TRANSMISION|FECHA DE EMISION|VENCIMIENTO)(?:\s*[:.#-])?$/i;
 const notCode = /^(?:N\/A|NO\s+INFORMA|NO\s+REGISTRA|SIN\s+INFORMACION|NO\s+TIENE|----|NINGUNO)$/i;
 function tidy(s){
   let x = String(s||'').replace(/^[:;.,\-\s]+/,'').replace(/\s{3,}.*/,'').trim();
@@ -35,7 +36,8 @@ function findLabel(lines, rx, opts={}) {
     const m = line.match(rx);
     if(!m) continue;
     let val = tidy(line.slice((m.index||0)+m[0].length));
-    if(!val && opts.next && i+1<lines.length) val=tidy(lines[i+1]);
+    if(!val && opts.next && i+1<lines.length && !labelOnly.test(norm(lines[i+1]))) val=tidy(lines[i+1]);
+    if(labelOnly.test(norm(val))) continue;
     if(val && (!opts.verify || opts.verify(val))) return val;
   }
   return '';
@@ -80,16 +82,18 @@ function fieldVal(lines, pattern, {next=true,verify,upper=false}={}){
 }
 export function analyzeDocument(text,filename=''){
   const raw=String(text||'').replace(/\r/g,'\n').replace(/[|]/g,' ').replace(/([A-ZÁÉÍÓÚÑ])\s{3,}(?=(?:MARCA|MODELO|COLOR|CHASIS|MOTOR|VIN|A[NÑ]O|TIPO)\b)/g,'$1\n');
-  const lines=raw.split('\n').map(x=>x.trim()).filter(Boolean);
+  const lines=raw.replace(/\s+(?=(?:MARCA|FABRICANTE|MODELO|VERSION|COLOR|A[NÑ]O(?:\s+DE\s+FABRICACI[OÓ]N)?|TIPO\s+DE\s+VEH[IÍ]CULO|COMBUSTIBLE|(?:N[°º.]?\s*(?:DE\s*)?)?(?:MOTOR|CHASIS|VIN)|PATENTE|P\.?P\.?U\.?|RUT|PROPIETARIO)\s*[:=])/gi,'\n').split('\n').map(x=>x.trim()).filter(Boolean);
   const normalized=norm(raw);
   const fields={};
+  const warnings=[];
   let plate=fieldVal(lines,/^(?:(?:PLACA\s*)?PATENTE(?:\s+UNICA)?|P\.?\s*P\.?\s*U\.?|PPU|DOMINIO)\s*[:.#-]?\s*/i,{verify:s=>validPlate((s.match(/([A-Z]{4}\s*[- ]?\s*\d{2}|[A-Z]{2}\s*[- ]?\s*\d{4})/i)||[])[0])});
   plate=cleanPlate((plate.match(/(?:[A-Z]{4}\s*[- ]?\s*\d{2}|[A-Z]{2}\s*[- ]?\s*\d{4})/i)||[])[0]||plate);
   if(!validPlate(plate)){
-    const matches=normalized.match(/\b(?:[A-Z]{4}\s*[- ]?\s*\d{2}|[A-Z]{2}\s*[- ]?\s*\d{4})\b/g)||[];
-    plate=cleanPlate(matches[0]||'');
+    const matches=[...new Set(lines.filter(l=>/^\s*(?:[A-Z]{2}[ .-]?[A-Z]{2}[ .-]?\d{2}|[A-Z]{2}[ .-]?\d{4})\s*$/i.test(l)).map(cleanPlate))];
+    if(matches.length===1){plate=matches[0];warnings.push('Patente encontrada sin rótulo; verifica que sea la correcta.');}else if(matches.length>1)warnings.push('Hay más de una posible patente; selección manual necesaria.');
   }
   if(validPlate(plate)) fields.plate=plate;
+  else {const labeled=normalized.match(/(?:PATENTE(?: UNICA)?|P\.?\s*P\.?\s*U\.?|PLACA)\s*[:.#-]?\s*([A-Z]{2}[ .-]?[A-Z]{2}[ .-]?\d{2}|[A-Z]{2}[ .-]?\d{4})(?![A-Z0-9])/i);if(labeled&&validPlate(labeled[1]))fields.plate=cleanPlate(labeled[1]);}
   const direct = [
     ['brand',/^(?:MARCA(?:\s+DEL\s+VEHICULO)?)\s*[:.#-]?\s*/i],
     ['model',/^(?:MODELO(?:\s+DEL\s+VEHICULO)?)\s*[:.#-]?\s*/i],
@@ -125,11 +129,12 @@ export function analyzeDocument(text,filename=''){
     ['color',/^COLOR\s*[:=-]\s*(.+)$/i],
   ];
   for(const [k,rx] of relaxed)if(!fields[k])for(const l of lines){const m=norm(l).match(rx);if(m){fields[k]=tidy(m[1]);break;}}
-  if(!fields.vin){const candidate=normalized.match(/\b[A-HJ-NPR-Z0-9]{17}\b/g)||[];const found=candidate.find(s=>/[A-Z]/.test(s)&&/\d/.test(s));if(found) fields.vin=found;}
+  if(fields.vin&&!/^[A-HJ-NPR-Z0-9]{17}$/.test(fields.vin)){warnings.push('El VIN leído no tiene el formato estándar de 17 caracteres; revisar manualmente.');delete fields.vin;}
+  if(!fields.vin){const candidate=[...new Set((normalized.match(/\b[A-HJ-NPR-Z0-9]{17}\b/g)||[]).filter(s=>/[A-Z]/.test(s)&&/\d/.test(s)))];if(candidate.length===1){fields.vin=candidate[0];warnings.push('VIN candidato sin rótulo inequívoco; verifica el original.');}}
   const type=detectType(raw,filename);
   // No tomar una fecha genérica de emisión como vencimiento.
   const expires=dateOnLabel(lines,/VENC(?:IMIENTO|E)|VIGEN(?:CIA|TE)(?:\s+HASTA)?|VALID[OA]\s+HASTA|COBERTURA\s+HASTA|FECHA\s+TERMINO|EXPIRA|FECHA\s+PROXIMA\s+REVISION/);
   const issued=dateOnLabel(lines,/FECHA\s+(?:DE\s+)?(?:EMISION|EXPEDICION|OTORGAMIENTO)|EMITIDO\s+EL/);
-  return {fields,type,expires,issued,characters:raw.length};
+  return {fields,type,expires,issued,characters:raw.length,warnings};
 }
 export const docLabel = type=>DOC_TYPES.find(x=>x.value===type)?.label||'Otro documento';
