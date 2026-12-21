@@ -1,5 +1,5 @@
-const CACHE='snk-garage-v5.9.2';
-const SHELL=['./','./index.html','./styles.css?v=5.9.2','./ui.css?v=5.9.2','./app.js?v=5.9.2','./parser.js','./scanner.js','./finance.js','./manifest.webmanifest','./icon.svg'];
+const CACHE='snk-garage-v5.9.3';
+const SHELL=['./','./index.html','./styles.css?v=5.9.3','./ui.css?v=5.9.3','./app.js?v=5.9.3','./parser.js','./scanner.js','./finance.js','./manifest.webmanifest','./icon.svg'];
 self.addEventListener('install', event => event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(SHELL)).then(()=>self.skipWaiting())));
 self.addEventListener('activate', event => event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('snk-garage-')&&key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',event=>{
