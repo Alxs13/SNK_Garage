@@ -1,5 +1,5 @@
-const CACHE='snk-garage-v6.1.0';
-const SHELL=['./','./index.html','./styles.css?v=6.1.0','./ui.css?v=6.1.0','./app.js?v=6.1.0','./parser.js','./scanner.js','./finance.js','./engineering.js?v=6.1.0','./ecu-lab.js?v=6.1.0','./manifest.webmanifest','./icon.svg'];
+const CACHE='snk-garage-v6.2.0';
+const SHELL=['./','./index.html','./styles.css?v=6.2.0','./ui.css?v=6.2.0','./app.js?v=6.2.0','./parser.js','./scanner.js','./finance.js','./engineering.js?v=6.2.0','./ecu-lab.js?v=6.2.0','./calibration-lab.js?v=6.2.0','./manifest.webmanifest','./icon.svg'];
 self.addEventListener('install', event => event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(SHELL)).then(()=>self.skipWaiting())));
 self.addEventListener('activate', event => event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('snk-garage-')&&key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',event=>{
