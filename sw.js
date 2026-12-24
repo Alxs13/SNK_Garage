@@ -1,5 +1,5 @@
-const CACHE='snk-garage-v7.0.0';
-const SHELL=['./','./index.html','./styles.css?v=7.0.0','./ui.css?v=7.0.0','./app.js?v=7.0.0','./parser.js','./scanner.js','./finance.js','./engineering.js?v=7.0.0','./ecu-lab.js?v=7.0.0','./calibration-lab.js?v=7.0.0','./dataset-lab.js?v=7.0.0','./neural-lab.js?v=7.0.0','./autoencoder-lab.js?v=7.0.0','./bench-lab.js?v=7.0.0','./navigation-lab.js?v=7.0.0','./key-service.js?v=7.0.0','./obd-dtc.js?v=7.0.0','./manifest.webmanifest','./icon.svg'];
+const CACHE='snk-garage-v7.1.0';
+const SHELL=['./','./index.html','./styles.css?v=7.1.0','./ui.css?v=7.1.0','./app.js?v=7.1.0','./parser.js','./scanner.js','./finance.js','./engineering.js?v=7.1.0','./ecu-lab.js?v=7.1.0','./calibration-lab.js?v=7.1.0','./dataset-lab.js?v=7.1.0','./neural-lab.js?v=7.1.0','./autoencoder-lab.js?v=7.1.0','./bench-lab.js?v=7.1.0','./navigation-lab.js?v=7.1.0','./key-service.js?v=7.1.0','./obd-dtc.js?v=7.1.0','./manifest.webmanifest','./icon.svg'];
 self.addEventListener('install', event => event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(SHELL)).then(()=>self.skipWaiting())));
 self.addEventListener('activate', event => event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('snk-garage-')&&key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',event=>{
