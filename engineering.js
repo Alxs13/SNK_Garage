@@ -1,4 +1,4 @@
-import {MODES,protocolKind,parseDTC,dtcMarkup,paintDTC,exportDTC} from './obd-dtc.js?v=7.1.0';
+import {MODES,protocolKind,parseDTC,dtcMarkup,paintDTC,exportDTC} from './obd-dtc.js?v=7.2.0';
 // SNK Engineering: read-only OBD-II telemetry. No arbitrary commands or ECU writes.
 export const PIDS=[
  {id:'0C',key:'rpm',name:'Régimen motor',unit:'rpm',bytes:2,decode:a=>(a[0]*256+a[1])/4},
