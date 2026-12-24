@@ -179,3 +179,6 @@ html[data-theme="light"]{--snk-grid:rgba(60,70,85,.08);--snk-glow:rgba(162,59,11
 
 /* SNK 6.9 — Key Service */
 .snk-keys{margin-top:20px;min-width:0}.snk-keys h2{margin:6px 0 12px}.snk-keys .ds-check{margin:10px 0}.snk-keys .ecu-toolbar button:disabled{opacity:.45;cursor:not-allowed}.snk-keys [hidden]{display:none!important}@media(max-width:600px){.snk-keys .ecu-toolbar button{flex:1 1 145px;white-space:normal}.snk-keys .bench-bottom .gps-actions{width:100%}}
+
+/* SNK 7.0 — local bridge */
+.eng-support h4{font-size:14px;margin:4px 0 10px;color:var(--text)}.eng-support p{line-height:1.5}.eng-support label{display:block;font-size:12px;margin:12px 0 6px}.eng-support input{width:100%;min-width:0;box-sizing:border-box}.eng-support #engBridge{width:100%;margin:8px 0}.eng-support a{color:var(--accent);overflow-wrap:anywhere}
