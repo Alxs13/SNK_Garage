@@ -176,3 +176,6 @@ html[data-theme="light"]{--snk-grid:rgba(60,70,85,.08);--snk-glow:rgba(162,59,11
 /* SNK 6.8 — Navigation */
 .snk-gps{margin-top:20px;min-width:0}.snk-gps h2{margin:6px 0 12px}.snk-gps h3{font-size:15px;margin:20px 0 10px}.gps-plot{background:#111720;color:#aab6c7;border:1px solid #35404e;border-radius:12px;overflow:hidden;padding:12px}.gps-plot svg{display:block;width:100%;max-height:250px}.gps-plot p{color:#aab6c7}.gps-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.gps-saved-view{margin:10px 0}.gps-external{margin-top:20px;border-top:1px solid var(--stroke);padding-top:8px}.snk-gps .ecu-toolbar button:disabled{opacity:.45;cursor:not-allowed}
 @media(max-width:600px){.snk-gps .ds-row{flex-wrap:wrap}.gps-actions{justify-content:flex-start}.snk-gps .ecu-toolbar button{flex:1 1 145px;white-space:normal}}
+
+/* SNK 6.9 — Key Service */
+.snk-keys{margin-top:20px;min-width:0}.snk-keys h2{margin:6px 0 12px}.snk-keys .ds-check{margin:10px 0}.snk-keys .ecu-toolbar button:disabled{opacity:.45;cursor:not-allowed}.snk-keys [hidden]{display:none!important}@media(max-width:600px){.snk-keys .ecu-toolbar button{flex:1 1 145px;white-space:normal}.snk-keys .bench-bottom .gps-actions{width:100%}}
