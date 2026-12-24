@@ -7,13 +7,13 @@
   <meta name="description" content="SNK Garage: ficha vehicular, documentos con OCR, cargas de combustible y gastos en pesos chilenos.">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="icon.svg">
-  <link rel="stylesheet" href="styles.css?v=6.8.0">
-  <link rel="stylesheet" href="ui.css?v=6.8.0">
+  <link rel="stylesheet" href="styles.css?v=6.9.0">
+  <link rel="stylesheet" href="ui.css?v=6.9.0">
   <title>SNK Garage | Gestión vehicular</title>
 </head>
 <body>
-<div id="snkLaunch" class="snk-splash" hidden role="dialog" aria-modal="true" aria-label="Bienvenido a SNK Garage"><div class="snk-launch"><img src="icon.svg" alt="" width="94" height="94"><div class="snk-launch-word">SNK <em>GARAGE</em></div><p>Tu vehículo. Tu control.</p><div class="snk-launch-track" aria-hidden="true"><b></b></div></div><span class="snk-launch-version">EDICIÓN 6.8.0</span><button type="button" id="snkLaunchSkip" class="snk-splash-skip">Entrar ahora</button></div>
-<script>(()=>{const el=document.getElementById("snkLaunch");let seen=false;try{seen=sessionStorage.getItem("snk-launch-680")==="1";}catch{}if(seen||matchMedia("(prefers-reduced-motion: reduce)").matches)return;el.hidden=false;const end=()=>{if(el.hidden||el.classList.contains("is-leaving"))return;el.classList.add("is-leaving");try{sessionStorage.setItem("snk-launch-52","1");}catch{}setTimeout(()=>{el.hidden=true;},450);};document.getElementById("snkLaunchSkip").addEventListener("click",end);document.addEventListener("keydown",e=>{if(e.key==="Escape")end();});setTimeout(end,2500);})();</script>
+<div id="snkLaunch" class="snk-splash" hidden role="dialog" aria-modal="true" aria-label="Bienvenido a SNK Garage"><div class="snk-launch"><img src="icon.svg" alt="" width="94" height="94"><div class="snk-launch-word">SNK <em>GARAGE</em></div><p>Tu vehículo. Tu control.</p><div class="snk-launch-track" aria-hidden="true"><b></b></div></div><span class="snk-launch-version">EDICIÓN 6.9.0</span><button type="button" id="snkLaunchSkip" class="snk-splash-skip">Entrar ahora</button></div>
+<script>(()=>{const el=document.getElementById("snkLaunch");let seen=false;try{seen=sessionStorage.getItem("snk-launch-690")==="1";}catch{}if(seen||matchMedia("(prefers-reduced-motion: reduce)").matches)return;el.hidden=false;const end=()=>{if(el.hidden||el.classList.contains("is-leaving"))return;el.classList.add("is-leaving");try{sessionStorage.setItem("snk-launch-52","1");}catch{}setTimeout(()=>{el.hidden=true;},450);};document.getElementById("snkLaunchSkip").addEventListener("click",end);document.addEventListener("keydown",e=>{if(e.key==="Escape")end();});setTimeout(end,2500);})();</script>
 <div class="app-shell">
   <aside class="sidebar" aria-label="Menú lateral">
     <a class="brand" href="#inicio" id="brandLink" aria-label="SNK Garage, inicio">
@@ -57,7 +57,7 @@
       </div>
     </header>
     <main id="mainContent" class="content" tabindex="-1"><div class="loading-state">Cargando tu garaje…</div></main>
-    <footer class="footer">SNK GARAGE · Datos almacenados en este navegador · v6.8.0</footer>
+    <footer class="footer">SNK GARAGE · Datos almacenados en este navegador · v6.9.0</footer>
   </div>
 </div>
 <nav class="mobile-nav" aria-label="Navegación móvil">
@@ -89,6 +89,6 @@
 <div id="modalRoot"></div>
 <div id="previewRoot"></div>
 <div id="toastArea" class="toast-area" role="status" aria-live="polite"></div>
-<script type="module" src="app.js?v=6.8.0"></script>
+<script type="module" src="app.js?v=6.9.0"></script>
 </body>
 </html>
